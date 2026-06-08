@@ -1,0 +1,81 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Color Mixer</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:#0f0f23;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center}
+.ob{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1000;display:flex;justify-content:center;align-items:center}.ob.hide{display:none}
+.oc{background:#1a1a3e;border-radius:20px;padding:40px;max-width:500px;width:90%;text-align:center}
+.oc h2{color:#a855f7;font-size:28px;margin-bottom:8px}.oc .sub{color:#888;font-size:14px}
+.stps{margin:25px 0;text-align:left;display:flex;flex-direction:column;gap:18px}
+.st{display:flex;gap:14px;align-items:flex-start}.st .n{width:32px;height:32px;border-radius:50%;background:#a855f7;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.st h4{font-size:14px;margin-bottom:2px}.st p{font-size:12px;color:#888;line-height:1.5}
+.oc button{padding:14px 40px;border:none;border-radius:10px;background:#a855f7;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.oc .sk{color:#555;font-size:12px;cursor:pointer;margin-top:12px;display:inline-block}
+.app{display:none;max-width:600px;width:100%;padding:20px;text-align:center}.app.show{display:block}
+h1{margin-bottom:5px}h1 span{background:linear-gradient(90deg,#ff6b6b,#a855f7,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub2{color:#666;margin-bottom:25px;font-size:14px}
+.colors-row{display:flex;justify-content:center;align-items:center;gap:20px;margin-bottom:25px}
+.color-box{text-align:center}
+.color-box input[type=color]{width:100px;height:100px;border:3px solid #333;border-radius:16px;cursor:pointer;padding:3px;background:none}
+.color-box input[type=color]:hover{border-color:#a855f7}
+.color-box .label{font-size:12px;color:#888;margin-top:8px}
+.color-box .hex{font-family:monospace;font-size:14px;color:#fff;margin-top:4px}
+.mix-symbol{font-size:36px;color:#888}
+.result-section{background:#1a1a3e;border-radius:20px;padding:30px;margin-bottom:25px;border:1px solid #2a2a4e}
+.result-preview{width:200px;height:200px;border-radius:20px;margin:0 auto 20px;border:3px solid #333;transition:background 0.3s}
+.result-info{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.result-info .item{background:#0f0f23;border-radius:10px;padding:12px 18px;text-align:center}
+.result-info .item .val{font-family:monospace;font-size:16px;font-weight:700;color:#a855f7}
+.result-info .item .lbl{font-size:11px;color:#666;margin-top:3px}
+.ratio-section{margin-bottom:20px}
+.ratio-section label{font-size:13px;color:#888;display:block;margin-bottom:8px}
+.ratio-section input[type=range]{width:100%;accent-color:#a855f7}
+.ratio-labels{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.presets{margin-top:20px}
+.presets h3{color:#888;font-size:13px;margin-bottom:10px}
+.presets .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.presets .row button{padding:6px 14px;border:1px solid #333;border-radius:8px;background:#1a1a3e;color:#fff;cursor:pointer;font-size:11px}
+.presets .row button:hover{border-color:#a855f7}
+</style></head><body>
+<div class="ob" id="ob"><div class="oc">
+<h2>Color Mixer</h2><p class="sub">Mix colors and get beautiful results</p>
+<div class="stps">
+<div class="st"><div class="n">1</div><div><h4>Pick Two Colors</h4><p>Click the color pickers to choose two colors you want to mix together.</p></div></div>
+<div class="st"><div class="n">2</div><div><h4>Adjust the Ratio</h4><p>Drag the slider to control how much of each color is used in the mix (50/50 by default).</p></div></div>
+<div class="st"><div class="n">3</div><div><h4>Get the Result</h4><p>The mixed color appears with its HEX, RGB, and HSL values. Click any value to copy it.</p></div></div>
+</div>
+<button onclick="start()">Start Mixing</button>
+<div class="sk" onclick="start()">Skip</div>
+</div></div>
+<div class="app" id="app">
+<h1><span>Color Mixer</span></h1><p class="sub2">Blend two colors together</p>
+<div class="colors-row">
+<div class="color-box"><input type="color" id="c1" value="#ff6b6b" oninput="mix()"><div class="label">Color 1</div><div class="hex" id="h1">#ff6b6b</div></div>
+<div class="mix-symbol">+</div>
+<div class="color-box"><input type="color" id="c2" value="#48dbfb" oninput="mix()"><div class="label">Color 2</div><div class="hex" id="h2">#48dbfb</div></div>
+</div>
+<div class="ratio-section"><label>Mix Ratio</label><input type="range" id="ratio" min="0" max="100" value="50" oninput="mix()"><div class="ratio-labels"><span id="r1">50%</span><span id="r2">50%</span></div></div>
+<div class="result-section"><div class="result-preview" id="preview"></div>
+<div class="result-info"><div class="item" onclick="copy(document.getElementById('rHex').textContent)"><div class="val" id="rHex">#ff8fb1</div><div class="lbl">HEX (click to copy)</div></div><div class="item" onclick="copy(document.getElementById('rRgb').textContent)"><div class="val" id="rRgb">rgb(255,143,177)</div><div class="lbl">RGB (click to copy)</div></div><div class="item" onclick="copy(document.getElementById('rHsl').textContent)"><div class="val" id="rHsl">hsl(342,100%,78%)</div><div class="lbl">HSL (click to copy)</div></div></div></div>
+<div class="presets"><h3>Quick Presets</h3><div class="row"><button onclick="setPreset('#ff0000','#0000ff')">Red+Blue</button><button onclick="setPreset('#ff0000','#ffff00')">Red+Yellow</button><button onclick="setPreset('#00ff00','#0000ff')">Green+Blue</button><button onclick="setPreset('#ff6b6b','#48dbfb')">Coral+Sky</button><button onclick="setPreset('#feca57','#a855f7')">Gold+Purple</button><button onclick="setPreset('#00b894','#e17055')">Teal+Orange</button></div></div></div>
+<script>
+function start(){document.getElementById('ob').classList.add('hide');document.getElementById('app').classList.add('show');localStorage.setItem('cm_seen','1');mix()}
+if(localStorage.getItem('cm_seen')){document.getElementById('ob').classList.add('hide');document.getElementById('app').classList.add('show')}
+function hexToRgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function rgbToHex(r,g,b){return'#'+[r,g,b].map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h,s,l=(mx+mn)/2;if(mx===mn){h=s=0}else{var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return[Math.round(h*360),Math.round(s*100),Math.round(l*100)]}
+function mix(){
+var c1=hexToRgb(document.getElementById('c1').value);var c2=hexToRgb(document.getElementById('c2').value);
+var ratio=parseInt(document.getElementById('ratio').value)/100;
+document.getElementById('h1').textContent=document.getElementById('c1').value;
+document.getElementById('h2').textContent=document.getElementById('c2').value;
+document.getElementById('r1').textContent=Math.round(ratio*100)+'%';
+document.getElementById('r2').textContent=Math.round((1-ratio)*100)+'%';
+var r=Math.round(c1[0]*ratio+c2[0]*(1-ratio));var g=Math.round(c1[1]*ratio+c2[1]*(1-ratio));var b=Math.round(c1[2]*ratio+c2[2]*(1-ratio));
+var hex=rgbToHex(r,g,b);var hsl=rgbToHsl(r,g,b);
+document.getElementById('preview').style.background=hex;
+document.getElementById('rHex').textContent=hex;
+document.getElementById('rRgb').textContent='rgb('+r+','+g+','+b+')';
+document.getElementById('rHsl').textContent='hsl('+hsl[0]+','+hsl[1]+'%,'+hsl[2]+'%)';
+}
+function setPreset(a,b){document.getElementById('c1').value=a;document.getElementById('c2').value=b;mix()}
+function copy(t){navigator.clipboard.writeText(t)}
+mix();
+</script></body></html>
